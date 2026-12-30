@@ -1,0 +1,27 @@
+name: Notebook structure
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate notebook and parse Python without running cells
+        run: |
+          python - <<'PY'
+          import ast, json, pathlib
+          path = pathlib.Path('Digital_Watermarking_Systems.ipynb')
+          notebook = json.loads(path.read_text(encoding="utf-8"))
+          assert notebook["nbformat"] == 4
+          cells = [c for c in notebook["cells"] if c["cell_type"] == "code"]
+          assert cells
+          for number, cell in enumerate(cells, 1):
+              source = "".join(cell["source"])
+              python = "\n".join(line for line in source.splitlines() if not line.lstrip().startswith(("!", "%")))
+              ast.parse(python, filename=f"{path}:code-cell-{number}")
+          print(f"Parsed {len(cells)} code cells. No notebook cells executed.")
+          PY

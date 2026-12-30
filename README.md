@@ -1,51 +1,39 @@
-# Digital-Watermarking-Images
+# Digital Image Watermarking
 
-Digital Watermarking System
+How much of a hidden QR code survives a change to an image? This Colab notebook compares least significant bit (LSB) embedding, discrete cosine transform (DCT) embedding and a sequential approach.
 
-A compact but powerful system that embeds invisible watermarks into images and later extracts/verifies them. Built for students, devs, and professionals who need a fast, reliable way to prove ownership of digital media.
+[**View the notebook and saved comparisons**](Digital_Watermarking_Systems.ipynb) · [Open in Colab](https://colab.research.google.com/github/bharathreddy55/Digital-Watermarking-Images/blob/main/Digital_Watermarking_Systems.ipynb)
 
-## 🚀 Features
+## Reproduce the comparison
 
-Invisible Watermark Embedding – Modifies pixel data without ruining image quality.
+1. Open a copy in Google Colab. Run the installation cell for the Python dependencies and the ZBar library.
+2. Upload a test image you own. Use a non-sensitive example string for the QR payload.
+3. Run the QR generation and embedding cells in order. Keep the original image for DCT extraction.
+4. Compare the original, watermarked and recovered images in the plots. Record the input dimensions and payload size with each result.
+5. Review the compression and noise experiments, then run the sequential comparison. Start a fresh runtime before reproducing a result on a different image.
 
-Watermark Extraction – Pulls out the hidden signal for verification.
+## How the experiment works
 
-Noise & Attack Resistance – Survives compression, resizing, and minor edits (depending on method).
+```mermaid
+flowchart TD
+  A["Cover image and QR code"] --> B["LSB"]
+  A --> C["DCT"]
+  A --> D["Sequential embedding"]
+  B --> E["Recover QR image"]
+  C --> E
+  D --> E
+  E --> F["Compare quality and recovered content"]
+```
 
-Clean, Modular Codebase – Easy to extend with new watermarking algorithms.
+| Measure | Question |
+| --- | --- |
+| PSNR and SSIM | How much did the cover image change? |
+| Bit agreement | How much of the original QR pattern was recovered? |
+| QR decoding | Does the recovered code yield the expected text? |
+| Embedding and extraction time | How long did each step take in this runtime? |
 
-## 🧠 Tech Stack
+## Limits and next tests
 
-Python
+A visually similar image can still contain an unreadable QR code. Compare decoding and bit agreement separately. Results depend on the cover image, payload size and transformation settings. A broader comparison needs several images and repeated runs with the same settings.
 
-NumPy, OpenCV
-
-Jupyter Notebook for demos & experimentation
-
-
-## 🔥 How It Works
-
-Load the image
-
-Convert to frequency domain (DCT/DFT based)
-
-Inject watermark bits into selected coefficients
-
-Save the watermarked image
-
-Run extraction to validate ownership
-
-## ▶️ Usage
-Embed
-python embed.py --image input.jpg --watermark wm.png --out output.jpg
-
-Extract
-python extract.py --image output.jpg --out extracted.png
-
-## 📌 Status
-
-Core watermarking pipeline works. Future upgrades: deep-learning watermarking, stronger robustness, and mobile version.
-
-📜 License
-
-Bharath.
+[Notebook validation](https://github.com/bharathreddy55/Digital-Watermarking-Images/actions/workflows/notebook.yml) checks the notebook structure and parses Python cells without executing Colab commands or external services.
